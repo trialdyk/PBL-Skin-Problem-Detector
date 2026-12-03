@@ -16,6 +16,24 @@
     "content_crop": true
   },
   {
+    "id": "aldy-03",
+    "name": "Aldy 03",
+    "description": "Classical PCVK V2 · SVM RBF 224 fitur (ACNE04 → IGA1–4)",
+    "file": "model/acne04_v2_final.joblib",
+    "labels": ["IGA0 · Bersih", "IGA1 · Hampir bersih", "IGA2 · Ringan", "IGA3 · Sedang", "IGA4 · Berat"],
+    "content_crop": false
+  },
+  {
+    "id": "aldy-04",
+    "name": "Aldy 04",
+    "description": "Classical PCVK V3 · 5-Model Blend + Clear-Skin Gate (294 fitur)",
+    "file": "model/acne04_v3_final.joblib",
+    "labels": ["IGA0 · Bersih", "IGA1 · Hampir bersih", "IGA2 · Ringan", "IGA3 · Sedang", "IGA4 · Berat"],
+    "content_crop": false,
+    "clear_gate_enabled": true,
+    "clear_gate_preset": "seimbang"
+  },
+  {
     "id": "dama",
     "name": "Dama",
     "description": "Custom CNN · Keras",

@@ -57,7 +57,11 @@ def load_registry():
     for entry in entries:
         path = BASE_DIR / entry["file"]
         print(f"Memuat {entry['name']} dari {path} ...")
-        runner = LOADERS[path.suffix](path)
+        if path.suffix == ".joblib":
+            from classical_acne import ClassicalAcneModel
+            runner = ClassicalAcneModel(path, entry)
+        else:
+            runner = LOADERS[path.suffix](path)
         labels = entry.get("labels", [])
         if len(labels) != runner.num_classes:
             labels = [f"Kelas {i}" for i in range(runner.num_classes)]
@@ -126,13 +130,15 @@ def run_model(entry, img):
     if entry["content_crop"]:
         img = trim_black_borders(img)
 
-    # Semua model sudah punya Rescaling/Normalization sendiri,
-    # jadi input cukup float32 RGB 0-255 tanpa preprocessing tambahan.
-    img = img.resize((runner.input_w, runner.input_h), Image.BILINEAR)
-    x = np.asarray(img, dtype="float32")[None]
-
     start = time.perf_counter()
-    probs = runner.predict(x)
+    if getattr(runner, "expects_pil", False):
+        probs = runner.predict_pil(img)
+    else:
+        # Semua model sudah punya Rescaling/Normalization sendiri,
+        # jadi input cukup float32 RGB 0-255 tanpa preprocessing tambahan.
+        resized = img.resize((runner.input_w, runner.input_h), Image.BILINEAR)
+        x = np.asarray(resized, dtype="float32")[None]
+        probs = runner.predict(x)
     elapsed_ms = (time.perf_counter() - start) * 1000
 
     labels = entry["labels"]

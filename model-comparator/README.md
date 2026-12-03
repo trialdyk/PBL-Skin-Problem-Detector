@@ -10,11 +10,15 @@ Daftar model ada di [`models.json`](models.json), file modelnya di [`model/`](mo
 |---|---|---|---|
 | `aldy-01` | Aldy 01 | EfficientNetB2 (`.keras`) | 260×260 |
 | `aldy-02` | Aldy 02 | EfficientNetB3 ensemble 3 model (`.tflite` FP16) | 300×300 |
+| `aldy-03` | Aldy 03 | Classical PCVK V2 · SVM RBF 224 fitur (`.joblib`, ACNE04 → IGA1–4) | 384×384 |
+| `aldy-04` | Aldy 04 | Classical PCVK V3 · 5-Model Blend + Clear-Skin Gate 294 fitur (`.joblib`) | 384×384 |
 | `dama` | Dama | Custom CNN (`.keras`) | 160×160 |
 | `laksa` | Laksa | Custom CNN (`.tflite`) | 224×224 |
 | `marsy` | Marsy | MobileNetV2 pretrained (`.tflite`) | 224×224 |
 
-Semua model menerima piksel RGB **0–255** (float32); normalisasi sudah ada di dalam model, jadi tidak ada preprocessing tambahan di luar resize.
+Model `.keras`/`.tflite` menerima piksel RGB **0–255** (float32); model `.joblib` (`Aldy 03` & `Aldy 04`) menjalankan preprocessing ROI wajah (MediaPipe + Haar) serta ekstraksi fitur PCVK klasik langsung dari foto asli (`classical_acne.py`).
+
+> **Catatan WSL/Linux untuk model klasik:** `opencv-contrib-python` dikunci ke `4.x (<5)` karena OpenCV 5 menghapus `CascadeClassifier`. Jika di WSL Ubuntu muncul error `libGL.so.1`, pasang sekali: `sudo apt-get update && sudo apt-get install -y libgl1 libglib2.0-0`.
 
 ## Menjalankan
 

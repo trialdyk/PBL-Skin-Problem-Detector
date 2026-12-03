@@ -1,0 +1,60 @@
+{
+  "model_name": "v2_svm_rbf",
+  "model_type": "sklearn_proba",
+  "feature_version": "v2",
+  "feature_count": 224,
+  "hist_count": 182,
+  "trained_on": "train+val",
+  "classes": [
+    "mild",
+    "moderate",
+    "severe",
+    "very_severe"
+  ],
+  "v2_preprocessing": {
+    "jpeg_draft_size": 768,
+    "haar_detection_max_side": 640,
+    "haar_scale_factor": 1.1,
+    "haar_min_neighbors": 5,
+    "haar_min_size": [
+      40,
+      40
+    ],
+    "haar_margin": 0.18,
+    "crop_max_side": 384,
+    "landmark_num_faces": 2,
+    "landmark_conf_primary": 0.5,
+    "landmark_conf_secondary": 0.25,
+    "exclude_dilate_kernel": 5,
+    "skin_cr_min": 133,
+    "skin_cr_max": 200,
+    "skin_cb_min": 75,
+    "skin_cb_max": 132,
+    "skin_cr_cool_min": 138,
+    "skin_cb_cool_max": 145,
+    "skin_s_min": 18,
+    "skin_v_min": 45,
+    "glare_v_min": 248,
+    "glare_s_max": 20,
+    "min_interior_pixels": 100,
+    "dog_thresholds": [
+      3.5,
+      5.5,
+      8.0
+    ],
+    "blob_min_area": 6,
+    "blob_max_area": 1500,
+    "glcm_levels": 16,
+    "glcm_distances": [
+      2,
+      5
+    ]
+  },
+  "spec": {
+    "kind": "v2_svm",
+    "C": 3.0,
+    "gamma": 0.003,
+    "cw_mode": "balanced",
+    "cv_macro_f1": 0.6447797739872609
+  }
+}
