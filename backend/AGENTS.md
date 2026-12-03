@@ -177,14 +177,15 @@ Contoh acuan: `POST /auth/login` (`routers/auth.py`, `schemas/auth.py`,
 - **Gaya kode.** Type hint di semua fungsi, `X | None` bukan `Optional[X]`,
   docstring singkat di fungsi publik, tanpa komentar yang hanya mengulang kode.
 - **Inferensi ML.** Model ada di `app/ml/artifacts/` (bukan `models/`, folder itu
-  di-ignore). Kontrak model: input `[1,160,160,3]` float32 piksel **0–255**,
-  output softmax 5 kelas `IGA0`–`IGA4`. Jangan menambah `/255` di service —
-  `Rescaling` ada di dalam model. Interpreter TFLite tidak thread-safe: akses
-  lewat `ml_service` (`threading.Lock`), jangan membuat `Interpreter` baru per
-  request. Dependensi inferensi ada di `requirements-ml.txt` (bukan
-  `requirements.txt`), dan `ai-edge-litert` diutamakan di atas TensorFlow.
-  Setelah mengubah model/preprocessing, jalankan `pytest tests/test_ml.py`
-  (golden test akan gagal bila preprocessing bergeser).
+  di-ignore). Model bawaan adalah Classical PCVK V3 (`acne04_v3_final.joblib` +
+  `acne04_v3_final_config.json` + `face_landmarker.task`) yang dijalankan lewat
+  `app/ml/classical_acne.py` dengan output probabilitas 5 kelas `IGA0`–`IGA4`;
+  fallback `.tflite` lama tetap didukung lewat `ML_MODEL_PATH` (piksel 0–255 tanpa
+  `/255`). Runner inferensi tidak thread-safe: akses lewat `ml_service`
+  (`threading.Lock`), jangan memuat model baru per request. Dependensi inferensi
+  ada di `requirements-ml.txt` (bukan `requirements.txt`), dengan OpenCV dikunci
+  `<5` (`opencv-contrib-python>=4.10,<5`). Setelah mengubah model/preprocessing,
+  jalankan `pytest tests/test_ml.py`.
 - **Sebelum menganggap selesai**, jalankan `pytest` dan baca hasilnya. Jangan
   klaim "sudah jalan" untuk hal yang butuh Postgres kalau Postgres tidak dinyalakan.
 

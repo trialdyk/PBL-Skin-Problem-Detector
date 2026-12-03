@@ -1,9 +1,12 @@
-"""TFLite inference for acne severity (custom CNN, IGA0-IGA4).
+"""Acne severity inference service (IGA0-IGA4) for ``POST /ml/predict``.
 
-The shipped model is ``app/ml/artifacts/dermascan_custom_cnn.tflite`` (Fadillah
-Dama). Its input is ``[1, 160, 160, 3]`` float32 RGB in 0-255 because the model
-starts with ``layers.Rescaling(1./255)``, and its output is a 5-way softmax in
-training order ``IGA0..IGA4``.
+The default shipped model is ``app/ml/artifacts/acne04_v3_final.joblib``
+(Classical PCVK V3: 294-feature 5-model classical ensemble + Stage 1 Lesion
+Patch Verifier + calibrated Clear-Skin Gate with anatomical & hair-strand ROI
+filtering). Its output is a 5-way probability vector aligned with ``IGA0..IGA4``.
+
+Legacy ``.tflite`` models (e.g. ``dermascan_custom_cnn.tflite``) remain
+supported via ``ML_MODEL_PATH`` without changing any API contract.
 """
 
 from __future__ import annotations
@@ -18,9 +21,10 @@ from app.core.config import get_settings
 if TYPE_CHECKING:  # pragma: no cover - only for type checkers
     import numpy as np
 
-MODEL_ID = "dermascan-custom-cnn-v1"
+MODEL_ID = "acne04-classical-pcvk-v3"
+LEGACY_TFLITE_MODEL_ID = "dermascan-custom-cnn-v1"
 
-# Output order == training order (labels.txt next to the notebook).
+# Output order == IGA0..IGA4 (mapped 1:1 to GEA 0-4).
 IGA_LABELS: tuple[str, ...] = ("IGA0", "IGA1", "IGA2", "IGA3", "IGA4")
 
 # IGA and GEA share the same names for 0-4. GEA 5 (very severe) has no model
@@ -41,7 +45,7 @@ _BACKEND_ROOT = Path(__file__).resolve().parents[2]
 _interpreter: Any | None = None
 _input_index = 0
 _output_index = 0
-# A TFLite interpreter is not thread-safe; FastAPI runs handlers in a thread pool.
+# Inference runners (MediaPipe / TFLite) are not thread-safe; FastAPI runs handlers in a thread pool.
 _interpreter_lock = threading.Lock()
 
 
@@ -80,62 +84,106 @@ def model_path() -> Path:
     return raw_path if raw_path.is_absolute() else _BACKEND_ROOT / raw_path
 
 
+def active_model_id() -> str:
+    """Return the identifier reported in ``POST /ml/predict`` responses."""
+    name = model_path().name.lower()
+    if name == "acne04_v3_final.joblib":
+        return MODEL_ID
+    if name == "dermascan_custom_cnn.tflite":
+        return LEGACY_TFLITE_MODEL_ID
+    return model_path().stem
+
+
 def _load_interpreter() -> Any:
-    """Load the interpreter once, preferring ai-edge-litert over TensorFlow."""
+    """Load and cache the configured model runner (``.joblib`` classical V3 or ``.tflite``)."""
     global _interpreter, _input_index, _output_index
 
     if _interpreter is not None:
         return _interpreter
 
-    artifact = model_path()
-    if not artifact.is_file():
-        raise ModelUnavailableError(f"model file missing: {artifact}")
+    with _interpreter_lock:
+        if _interpreter is not None:
+            return _interpreter
 
-    try:
-        from ai_edge_litert.interpreter import Interpreter
-    except ImportError:
+        artifact = model_path()
+        if not artifact.is_file():
+            raise ModelUnavailableError(f"model file missing: {artifact}")
+
+        if artifact.suffix.lower() == ".joblib":
+            try:
+                from app.ml.classical_acne import ClassicalAcneModel
+            except ImportError as exc:  # pragma: no cover - depends on the environment
+                raise ModelUnavailableError(INSTALL_HINT) from exc
+
+            settings = get_settings()
+            try:
+                runner = ClassicalAcneModel(
+                    artifact,
+                    {
+                        "clear_gate_enabled": settings.ml_clear_gate_enabled,
+                        "clear_gate_preset": settings.ml_clear_gate_preset,
+                    },
+                )
+            except (FileNotFoundError, RuntimeError, ValueError, OSError) as exc:
+                raise ModelUnavailableError(str(exc)) from exc
+
+            _interpreter = runner
+            return runner
+
         try:
-            from tensorflow.lite.python.interpreter import Interpreter
-        except ImportError as exc:  # pragma: no cover - depends on the environment
-            raise ModelUnavailableError("inference runtime is not installed") from exc
+            from ai_edge_litert.interpreter import Interpreter
+        except ImportError:
+            try:
+                from tensorflow.lite.python.interpreter import Interpreter
+            except ImportError as exc:  # pragma: no cover - depends on the environment
+                raise ModelUnavailableError("inference runtime is not installed") from exc
 
-    interpreter = Interpreter(model_path=str(artifact))
-    interpreter.allocate_tensors()
-    _input_index = int(interpreter.get_input_details()[0]["index"])
-    _output_index = int(interpreter.get_output_details()[0]["index"])
-    _interpreter = interpreter
-    return interpreter
+        interpreter = Interpreter(model_path=str(artifact))
+        interpreter.allocate_tensors()
+        _input_index = int(interpreter.get_input_details()[0]["index"])
+        _output_index = int(interpreter.get_output_details()[0]["index"])
+        _interpreter = interpreter
+        return interpreter
 
 
-def preprocess(data: bytes, size: int) -> np.ndarray:
-    """Decode, orient and resize one image into the model input tensor.
-
-    Pixels stay in 0-255: the model normalizes internally with ``Rescaling``.
-    """
-    np = _numpy()
+def decode_image(data: bytes) -> Any:
+    """Decode and EXIF-orient raw uploaded bytes into an RGB PIL image."""
     Image, ImageOps, unidentified = _pillow()
-
     try:
         with Image.open(io.BytesIO(data)) as raw:
-            image = ImageOps.exif_transpose(raw).convert("RGB")
-            resized = image.resize((size, size), Image.BILINEAR)
-            array = np.array(resized, dtype=np.float32)
+            return ImageOps.exif_transpose(raw).convert("RGB")
     except (unidentified, OSError, ValueError) as exc:
         raise InvalidImageError("undecodable image") from exc
 
+
+def preprocess(data: bytes, size: int) -> np.ndarray:
+    """Decode, orient and resize one image into a float32 tensor for TFLite models.
+
+    Pixels stay in 0-255: shipped TFLite models normalize internally with ``Rescaling``.
+    """
+    np = _numpy()
+    Image, _, _ = _pillow()
+    image = decode_image(data)
+    resized = image.resize((size, size), Image.BILINEAR)
+    array = np.array(resized, dtype=np.float32)
     return array[None, :, :, :]
 
 
 def predict_probabilities(data: bytes) -> list[float]:
-    """Return the 5 softmax probabilities (IGA0..IGA4) for one image."""
+    """Return the 5 class probabilities (IGA0..IGA4) for one image."""
     np = _numpy()
-    interpreter = _load_interpreter()
-    tensor = preprocess(data, get_settings().ml_input_size)
+    runner = _load_interpreter()
 
+    if getattr(runner, "expects_pil", False):
+        image = decode_image(data)
+        output = runner.predict_pil(image)
+        return [float(value) for value in np.asarray(output, dtype=np.float32).reshape(-1)]
+
+    tensor = preprocess(data, get_settings().ml_input_size)
     with _interpreter_lock:
-        interpreter.set_tensor(_input_index, tensor)
-        interpreter.invoke()
-        output = interpreter.get_tensor(_output_index)
+        runner.set_tensor(_input_index, tensor)
+        runner.invoke()
+        output = runner.get_tensor(_output_index)
 
     return [float(value) for value in np.asarray(output, dtype=np.float32).reshape(-1)]
 
@@ -181,7 +229,7 @@ def scores_for(probabilities: list[float]) -> list[dict[str, object]]:
 
 
 def reset_interpreter() -> None:
-    """Drop the cached interpreter (used by tests and after a config change)."""
+    """Drop the cached model runner (used by tests and after a config change)."""
     global _interpreter
     with _interpreter_lock:
         _interpreter = None

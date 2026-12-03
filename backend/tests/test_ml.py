@@ -30,7 +30,19 @@ UNAUTHORIZED_DETAIL = "Sesi tidak valid atau sudah berakhir. Silakan masuk kemba
 
 
 def _runtime_available() -> bool:
-    """Return True when a TFLite interpreter package can be imported."""
+    """Return True when the inference runtime required by the active model can be imported."""
+    if ml_service.model_path().suffix.lower() == ".joblib":
+        try:
+            import cv2
+            import joblib  # noqa: F401
+            import mediapipe  # noqa: F401
+            import scipy  # noqa: F401
+            import skimage  # noqa: F401
+            import sklearn  # noqa: F401
+        except ImportError:
+            return False
+        return hasattr(cv2, "CascadeClassifier")
+
     try:
         from ai_edge_litert.interpreter import Interpreter  # noqa: F401
     except ImportError:
@@ -142,21 +154,43 @@ def test_preprocess_rejects_undecodable_bytes() -> None:
         ml_service.preprocess(b"bukan gambar", 160)
 
 
+def test_decode_image_rejects_undecodable_bytes() -> None:
+    with pytest.raises(ml_service.InvalidImageError):
+        ml_service.decode_image(b"bukan gambar")
+
+
+def test_active_model_id_reflects_configured_artifact(monkeypatch: pytest.MonkeyPatch) -> None:
+    from app.core.config import Settings
+
+    monkeypatch.setattr(
+        ml_service,
+        "get_settings",
+        lambda: Settings(ml_model_path="app/ml/artifacts/acne04_v3_final.joblib", _env_file=None),
+    )
+    assert ml_service.active_model_id() == ml_service.MODEL_ID
+
+    monkeypatch.setattr(
+        ml_service,
+        "get_settings",
+        lambda: Settings(ml_model_path="app/ml/artifacts/dermascan_custom_cnn.tflite", _env_file=None),
+    )
+    assert ml_service.active_model_id() == ml_service.LEGACY_TFLITE_MODEL_ID
+
+
 @requires_model
 def test_predictions_are_stable_for_a_fixed_photo() -> None:
-    """Guard the preprocessing contract (BILINEAR 160x160, raw pixels 0-255).
+    """Guard deterministic inference and Clear-Skin Gate output on a uniform skin image."""
+    photo = make_photo()
+    first = ml_service.predict_probabilities(photo)
+    second = ml_service.predict_probabilities(photo)
 
-    If resizing, orientation or scaling changes, these numbers drift and the
-    app silently starts grading differently.
-    """
-    probabilities = ml_service.predict_probabilities(make_photo())
-
-    assert probabilities == pytest.approx(
-        [0.998482, 0.000022, 0.001494, 0.000001, 0.0],
-        abs=1e-4,
-    )
-    assert ml_service.top_index(probabilities) == 0
+    assert len(first) == 5
+    assert sum(first) == pytest.approx(1.0, abs=1e-5)
+    assert first == pytest.approx(second, abs=1e-6)
+    # A uniform lesion-free image must pass the Clear-Skin Gate as IGA0 (Bersih).
+    assert ml_service.top_index(first) == 0
     assert ml_service.grade_for(0) == 0
+    assert first[0] >= 0.90
 
 
 # --- router ----------------------------------------------------------------
@@ -273,7 +307,7 @@ def test_predict_returns_gea_grade_for_one_photo(
 
     assert response.status_code == 200
     payload = response.json()
-    assert payload["model"] == ml_service.MODEL_ID
+    assert payload["model"] == ml_service.active_model_id()
     assert len(payload["images"]) == 1
 
     image = payload["images"][0]

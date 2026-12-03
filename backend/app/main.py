@@ -31,7 +31,7 @@ app = FastAPI(
         "POST /auth/resend-verification, POST /auth/google, GET /health. "
         "Protected routes require Authorization: Bearer <access_token> "
         "(Authorize in Swagger). /users/me reads and updates the caller's profile. "
-        "POST /ml/predict runs the shipped CNN on 1-3 face photos and returns a GEA grade. "
+        "POST /ml/predict runs the configured acne severity model (default: Classical PCVK V3 + Clear-Skin Gate) on 1-3 face photos and returns a GEA grade. "
         "POST /history saves a completed scan (photos + interview) and queues LLM recommendations. "
         "Items is a placeholder."
     ),
@@ -61,8 +61,8 @@ app = FastAPI(
         {
             "name": "ml",
             "description": (
-                "Protected. Acne severity prediction with the shipped TFLite CNN "
-                "(classes IGA0-IGA4 mapped to GEA 0-4)."
+                "Protected. Acne severity prediction with Classical PCVK V3 + Clear-Skin Gate "
+                "(classes IGA0-IGA4 mapped to GEA 0-4; legacy TFLite models remain supported via ML_MODEL_PATH)."
             ),
         },
         {"name": "system", "description": "Public service health (no auth)."},

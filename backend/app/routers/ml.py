@@ -58,11 +58,12 @@ def predict(
         description="Front, left and right selfies (1-3 files, max 10 MB each).",
     ),
 ) -> MlPredictResponse:
-    """Run the shipped CNN on the photos and average their probabilities.
+    """Run the configured acne severity model on the photos and average their probabilities.
 
-    Photos are processed in memory and never stored. ``aggregate.grade`` is the
-    GEA value the app displays; grade 5 cannot be produced because the model only
-    has classes ``IGA0``-``IGA4``.
+    The default shipped model is Classical PCVK V3 with Clear-Skin Gate
+    (``acne04-classical-pcvk-v3``). Photos are processed in memory and never
+    stored. ``aggregate.grade`` is the GEA value the app displays; grade 5
+    cannot be produced because the model outputs classes ``IGA0``-``IGA4``.
     """
     settings = get_settings()
 
@@ -125,7 +126,7 @@ def predict(
     mean_grade = ml_service.grade_for(mean_top)
 
     return MlPredictResponse(
-        model=ml_service.MODEL_ID,
+        model=ml_service.active_model_id(),
         images=image_predictions,
         aggregate=AggregatePrediction(
             top_label=ml_service.label_for(mean_top),

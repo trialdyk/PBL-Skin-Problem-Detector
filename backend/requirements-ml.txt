@@ -1,6 +1,13 @@
-# Inference runtime for POST /ml/predict (acne severity, IGA0-IGA4).
-# ai-edge-litert ships small wheels; ml_service falls back to TensorFlow when the
-# LiteRT package is unavailable in the environment.
-ai-edge-litert==2.3.0
-numpy==2.2.6
-pillow==12.3.0
+# Inference runtime for POST /ml/predict (default: ACNE04 Classical PCVK V3 + Clear-Skin Gate).
+# OpenCV is pinned to 4.x (<5) because OpenCV 5 removes cv2.CascadeClassifier.
+# On headless Linux/VPS, install once: sudo apt-get install -y libgl1 libglib2.0-0
+numpy>=2.0,<3
+pillow>=10.0
+scikit-learn==1.6.1
+scikit-image>=0.24
+scipy>=1.14
+joblib>=1.4
+mediapipe==1.2.3
+opencv-contrib-python>=4.10,<5
+# Optional: only needed if switching ML_MODEL_PATH to a legacy .tflite model:
+# ai-edge-litert==2.3.0

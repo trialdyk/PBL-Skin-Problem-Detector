@@ -37,8 +37,10 @@ class Settings(BaseSettings):
     google_client_id: str = ""
 
     # Inference model shipped in app/ml/artifacts (relative paths resolve against backend/).
-    ml_model_path: str = "app/ml/artifacts/dermascan_custom_cnn.tflite"
-    ml_input_size: int = 160
+    ml_model_path: str = "app/ml/artifacts/acne04_v3_final.joblib"
+    ml_input_size: int = 384
+    ml_clear_gate_enabled: bool = True
+    ml_clear_gate_preset: str = "seimbang"
     ml_max_upload_mb: int = 10
 
     # Scan history photos on local disk (relative paths resolve against backend/).

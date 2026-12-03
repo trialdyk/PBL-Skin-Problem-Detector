@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "DermaScan Backend",
-    "description": "DermaScan backend API for facial skin-condition analysis. Public: POST /auth/login, POST /auth/register, POST /auth/verify-email, POST /auth/resend-verification, POST /auth/google, GET /health. Protected routes require Authorization: Bearer <access_token> (Authorize in Swagger). /users/me reads and updates the caller's profile. POST /ml/predict runs the shipped CNN on 1-3 face photos and returns a GEA grade. POST /history saves a completed scan (photos + interview) and queues LLM recommendations. Items is a placeholder.",
+    "description": "DermaScan backend API for facial skin-condition analysis. Public: POST /auth/login, POST /auth/register, POST /auth/verify-email, POST /auth/resend-verification, POST /auth/google, GET /health. Protected routes require Authorization: Bearer <access_token> (Authorize in Swagger). /users/me reads and updates the caller's profile. POST /ml/predict runs the configured acne severity model (default: Classical PCVK V3 + Clear-Skin Gate) on 1-3 face photos and returns a GEA grade. POST /history saves a completed scan (photos + interview) and queues LLM recommendations. Items is a placeholder.",
     "version": "0.1.0"
   },
   "paths": {
@@ -960,7 +960,7 @@
           "ml"
         ],
         "summary": "Predict acne severity (GEA 0-4) from 1-3 face photos",
-        "description": "Run the shipped CNN on the photos and average their probabilities.\n\nPhotos are processed in memory and never stored. ``aggregate.grade`` is the\nGEA value the app displays; grade 5 cannot be produced because the model only\nhas classes ``IGA0``-``IGA4``.",
+        "description": "Run the configured acne severity model on the photos and average their probabilities.\n\nThe default shipped model is Classical PCVK V3 with Clear-Skin Gate\n(``acne04-classical-pcvk-v3``). Photos are processed in memory and never\nstored. ``aggregate.grade`` is the GEA value the app displays; grade 5\ncannot be produced because the model outputs classes ``IGA0``-``IGA4``.",
         "operationId": "predict_ml_predict_post",
         "requestBody": {
           "content": {
@@ -2102,7 +2102,7 @@
     },
     {
       "name": "ml",
-      "description": "Protected. Acne severity prediction with the shipped TFLite CNN (classes IGA0-IGA4 mapped to GEA 0-4)."
+      "description": "Protected. Acne severity prediction with Classical PCVK V3 + Clear-Skin Gate (classes IGA0-IGA4 mapped to GEA 0-4; legacy TFLite models remain supported via ML_MODEL_PATH)."
     },
     {
       "name": "system",

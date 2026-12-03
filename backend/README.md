@@ -75,9 +75,11 @@ Untuk `POST /ml/predict` (dan test ML) butuh paket inferensi tambahan:
 pip install -r requirements-ml.txt
 ```
 
-Isinya `ai-edge-litert` (runtime TFLite ringan ± 21 MB), `numpy`, dan
-`pillow`. TensorFlow **tidak** diperlukan — `ml_service` hanya memakainya
-sebagai fallback bila `ai_edge_litert` tidak tersedia.
+Isinya dependensi inferensi **Classical PCVK V3** (`numpy`, `pillow`,
+`scikit-learn==1.6.1`, `scikit-image`, `scipy`, `joblib`, `mediapipe==1.2.3`,
+`opencv-contrib-python>=4.10,<5`). Di VPS Linux tanpa GUI, pasang sekali
+`sudo apt-get install -y libgl1 libglib2.0-0`. Untuk fallback model `.tflite`
+lama via `ML_MODEL_PATH`, `ai-edge-litert` atau TensorFlow tetap didukung.
 
 ### 4. Siapkan file environment
 
@@ -342,29 +344,30 @@ backend/
 
 ## Model ML (inferensi)
 
-`POST /ml/predict` menjalankan CNN Fadillah Dama untuk memprediksi keparahan
-jerawat dari 1–3 foto wajah.
+`POST /ml/predict` secara default menjalankan model **Classical PCVK V3 + Clear-Skin Gate**
+(`acne04-classical-pcvk-v3`) untuk memprediksi keparahan jerawat dari 1–3 foto wajah, dan
+tetap mendukung fallback `.tflite` melalui `ML_MODEL_PATH`.
 
 | Hal | Nilai |
 |---|---|
-| Model | `app/ml/artifacts/dermascan_custom_cnn.tflite` (421 KB, di-commit) |
-| Asal | `machine-learning/Fadillah-Dama/deep_learning/` |
-| Input | `[1, 160, 160, 3]` float32, piksel **0–255** (normalisasi di dalam model) |
-| Output | softmax 5 kelas `IGA0`–`IGA4` → GEA 0–4 (GEA 5 tak pernah muncul) |
-| Runtime | `ai_edge_litert.interpreter`, fallback `tensorflow.lite` |
-| Kode | `app/services/ml_service.py`, `app/routers/ml.py`, `app/schemas/ml.py` |
+| Model default | `app/ml/artifacts/acne04_v3_final.joblib` (+ `acne04_v3_final_config.json`, `face_landmarker.task`) |
+| Fallback TFLite | `app/ml/artifacts/dermascan_custom_cnn.tflite` (set `ML_MODEL_PATH` & `ML_INPUT_SIZE=160`) |
+| Pipeline V3 | Preprocessing ROI wajah (MediaPipe + Haar) → 294 fitur PCVK klasik + Stage 1 Patch Verifier + *Clear-Skin Gate* anatomis & filter rambut |
+| Output | probabilitas 5 kelas `IGA0`–`IGA4` → GEA 0–4 (GEA 5 tak pernah muncul) |
+| Runtime | `scikit-learn==1.6.1`, `scikit-image`, `scipy`, `joblib`, `mediapipe==1.2.3`, `opencv-contrib-python>=4.10,<5` |
+| Kode | `app/ml/classical_acne.py`, `app/services/ml_service.py`, `app/routers/ml.py`, `app/schemas/ml.py` |
 | Test | `tests/test_ml.py` (unit + endpoint; dilewati bila runtime tidak ada) |
 
 Catatan penting:
 
-- Jangan pre-scale piksel ke 0–1 — model sudah punya `Rescaling(1./255)`.
-- Interpreter TFLite tidak thread-safe; akses dibungkus `threading.Lock`.
+- OpenCV dikunci ke `4.x (<5)` karena OpenCV 5 menghapus `cv2.CascadeClassifier`.
+- Akses runner inferensi dibungkus `threading.Lock` agar aman di thread pool FastAPI.
 - Model **tidak** boleh ditaruh di `backend/models/` — `.gitignore` mengabaikan
   folder itu. Simpan di `app/ml/artifacts/`.
 - Regenerate kontrak setelah mengubah router/schema:
   `python scripts/export_openapi.py`.
 - `backend/tests/test_ml.py::test_predictions_are_stable_for_a_fixed_photo`
-  mengunci hasil untuk gambar tetap; kalau angka bergeser, preprocessing berubah.
+  mengunci determinisme & *Clear-Skin Gate* pada gambar bersih seragam.
 
 ---
 

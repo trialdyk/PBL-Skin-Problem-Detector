@@ -69,7 +69,7 @@ Daftar resmi = kunci `paths` di `backend/openapi.json`. Saat export terakhir:
 | `GET` | `/users/me` | Bearer | Profil pengguna yang sedang login |
 | `PATCH` | `/users/me` | Bearer | Ubah nama dan/atau email pengguna |
 | `GET` | `/items/status` | Bearer | Placeholder |
-| `POST` | `/ml/predict` | Bearer | Prediksi keparahan jerawat (CNN) → grade GEA |
+| `POST` | `/ml/predict` | Bearer | Prediksi keparahan jerawat (Classical PCVK V3 + Clear-Skin Gate) → grade GEA |
 | `POST` | `/history` | Bearer | Simpan hasil scan (foto + interview) & antrekan rekomendasi LLM |
 | `GET` | `/history` | Bearer | Daftar riwayat scan milik pengguna |
 | `GET` | `/history/{history_id}` | Bearer | Detail riwayat scan & status/teks rekomendasi LLM |
@@ -97,10 +97,10 @@ Endpoint ini menerima **multipart/form-data**, jadi `Content-Type` bukan JSON.
 | Ukuran per berkas | maks. `ML_MAX_UPLOAD_MB` (bawaan 10 MB) → lewat batas `413` |
 | Format | JPEG/PNG/WebP apa pun yang bisa dibaca Pillow; file rusak → `400` |
 | Penyimpanan | Foto diproses di memori, **tidak** disimpan ke disk/DB |
-| Model | `dermascan-custom-cnn-v1` (`backend/app/ml/artifacts/dermascan_custom_cnn.tflite`) |
-| Keluaran model | softmax 5 kelas `IGA0`–`IGA4`, dipetakan 1:1 ke GEA 0–4 |
+| Model | `acne04-classical-pcvk-v3` (`backend/app/ml/artifacts/acne04_v3_final.joblib` + `acne04_v3_final_config.json` + `face_landmarker.task`); mendukung fallback `.tflite` lewat `ML_MODEL_PATH` |
+| Keluaran model | probabilitas 5 kelas `IGA0`–`IGA4` (dengan *Clear-Skin Gate* untuk `IGA0 · Bersih`), dipetakan 1:1 ke GEA 0–4 |
 | Agregasi | rata-rata (mean) probabilitas semua foto → `aggregate.grade` |
-| Waktu | ± 20–80 ms/foto di CPU (terukur ~23 ms/foto 720×720); permintaan pertama menambah waktu muat model; klien memakai timeout 60 s |
+| Waktu | ± 350–700 ms/foto di CPU; permintaan pertama menambah waktu muat model; klien memakai timeout 60 s |
 | Runtime mati | `503` `Layanan analisis belum siap. Coba lagi nanti.` |
 
 Grade **5 tidak pernah** dihasilkan model karena model hanya punya 5 kelas
@@ -159,8 +159,10 @@ Ini tidak muncul di OpenAPI.
 | `JWT_EXPIRE_MINUTES` | `1440` | Masa berlaku token; menentukan `expires_in`. |
 | `GOOGLE_CLIENT_ID` | kosong | Web OAuth Client ID; wajib untuk `POST /auth/google`. |
 | `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME`, `DB_SSL_MODE` | `localhost`, `5434`, `postgres`, kosong, `dermascan`, `disable` | Koneksi PostgreSQL. |
-| `ML_MODEL_PATH` | `app/ml/artifacts/dermascan_custom_cnn.tflite` | Path model; relatif dihitung dari `backend/`. |
-| `ML_INPUT_SIZE` | `160` | Sisi gambar yang di-*resize* (harus sama dengan training). |
+| `ML_MODEL_PATH` | `app/ml/artifacts/acne04_v3_final.joblib` | Path model (`.joblib` klasik V3 atau `.tflite` lama); relatif dihitung dari `backend/`. |
+| `ML_INPUT_SIZE` | `384` | Sisi gambar yang di-*resize* (dipakai oleh fallback model `.tflite`, mis. `160` untuk custom CNN). |
+| `ML_CLEAR_GATE_ENABLED` | `true` | Aktifkan *Clear-Skin Gate* (`IGA0 · Bersih`) untuk model Classical PCVK V3. |
+| `ML_CLEAR_GATE_PRESET` | `seimbang` | Preset ambang wajah bersih V3 (`ketat`, `seimbang`, `longgar`). |
 | `ML_MAX_UPLOAD_MB` | `10` | Batas ukuran per berkas di `/ml/predict`. |
 | `LLM_BASE_URL` | `https://api.inferhub.dev/v1` | Base URL endpoint kompatibel OpenAI untuk rekomendasi LLM. |
 | `LLM_API_KEY` | kosong | API key endpoint LLM. Jika kosong, rekomendasi tetap `pending`. |

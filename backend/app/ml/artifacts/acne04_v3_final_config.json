@@ -1,0 +1,105 @@
+{
+  "model_name": "v3_blend_equal",
+  "model_type": "ensemble_blend",
+  "feature_version": "v3_full",
+  "feature_count": 294,
+  "hist_count": 222,
+  "trained_on": "train+val",
+  "classes": [
+    "mild",
+    "moderate",
+    "severe",
+    "very_severe"
+  ],
+  "v3_preprocessing": {
+    "jpeg_draft_size": 768,
+    "det_max_side": 640,
+    "crop_margin": 0.18,
+    "crop_max_side": 384,
+    "haar_scale_factor": 1.1,
+    "haar_min_neighbors": 5,
+    "haar_min_size": [
+      40,
+      40
+    ],
+    "haar_min_skin_ratio": 0.35,
+    "haar_min_box_area_frac": 0.08,
+    "landmark_num_faces": 2,
+    "landmark_conf_primary": 0.5,
+    "landmark_conf_secondary": 0.25,
+    "exclude_dilate_kernel": 5,
+    "hull_min_v": 35,
+    "hull_glare_v_min": 248,
+    "hull_glare_s_max": 15,
+    "hull_min_cr": 118,
+    "hull_max_cb": 155,
+    "skin_cr_min": 133,
+    "skin_cr_max": 200,
+    "skin_cb_min": 75,
+    "skin_cb_max": 132,
+    "skin_cr_cool_min": 138,
+    "skin_cb_cool_max": 145,
+    "skin_s_min": 18,
+    "skin_v_min": 45,
+    "glare_v_min": 248,
+    "glare_s_max": 20,
+    "min_interior_pixels": 100,
+    "gabor_wavelengths": [
+      6.0,
+      12.0
+    ],
+    "gabor_n_orientations": 8,
+    "glcm_levels": 16,
+    "glcm_distances": [
+      2,
+      5
+    ],
+    "cand_min_distance": 7,
+    "cand_threshold_abs": 1.8,
+    "cand_max_peaks": 120,
+    "patch_inner_r": 4,
+    "patch_mid_r": 9,
+    "patch_ring_r": 18
+  },
+  "clear_gate_presets": {
+    "ketat": {
+      "max_n75": 0,
+      "max_n80": 0,
+      "max_exp70": 0.75,
+      "max_peak_prob": 0.72,
+      "max_top3_prob": 0.62
+    },
+    "seimbang": {
+      "max_n75": 1,
+      "max_n80": 0,
+      "max_exp70": 1.60,
+      "max_peak_prob": 0.78,
+      "max_top3_prob": 0.72
+    },
+    "longgar": {
+      "max_n75": 2,
+      "max_n80": 1,
+      "max_exp70": 2.40,
+      "max_peak_prob": 0.82,
+      "max_top3_prob": 0.74
+    }
+  },
+  "spec": {
+    "kind": "blend_equal",
+    "component_names": [
+      "v3_svm_rbf",
+      "v3_ordinal_svm",
+      "v3_random_forest",
+      "v3_extra_trees",
+      "v3_hist_gb"
+    ],
+    "weights": [
+      0.2,
+      0.2,
+      0.2,
+      0.2,
+      0.2
+    ],
+    "cv_macro_f1": 0.7205366890859948
+  }
+}
