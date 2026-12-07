@@ -78,7 +78,7 @@ pip install -r requirements-ml.txt
 Isinya dependensi inferensi **Classical PCVK V3** (`numpy`, `pillow`,
 `scikit-learn==1.6.1`, `scikit-image`, `scipy`, `joblib`, `mediapipe==1.2.3`,
 `opencv-contrib-python>=4.10,<5`). Di VPS Linux tanpa GUI, pasang sekali
-`sudo apt-get install -y libgl1 libglib2.0-0`. Untuk fallback model `.tflite`
+`sudo apt-get install -y libgl1 libglib2.0-0 libegl1 libgles2`. Untuk fallback model `.tflite`
 lama via `ML_MODEL_PATH`, `ai-edge-litert` atau TensorFlow tetap didukung.
 
 ### 4. Siapkan file environment
