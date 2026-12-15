@@ -18,7 +18,7 @@ import 'package:shadcn_flutter/shadcn_flutter.dart';
 String _noteFor(ResultSource source) {
   return switch (source) {
     ResultSource.ml =>
-      'Hasil dianalisis dari foto wajah memakai model CNN. Akurasi model '
+      'Hasil dianalisis dari foto wajah memakai model Machine Learning. Akurasi model '
           'terbatas, jadi tetap bukan pengganti diagnosis dokter.',
     ResultSource.ruleBased =>
       'Hasil saat ini rule-based dari interview (foto belum dianalisis ML). '
@@ -101,7 +101,7 @@ class DiagnosisScreen extends StatelessWidget {
                               const Gap(16),
                             ],
                             Text(
-                              'Tingkat IGA Anda',
+                              'Tingkat Keparahan Anda',
                               textAlign: TextAlign.center,
                               style: appFont(
                                 fontSize: 24,
@@ -111,8 +111,7 @@ class DiagnosisScreen extends StatelessWidget {
                             ),
                             const Gap(6),
                             Text(
-                              'Investigator\'s Global Assessment: 0–1 (ringan) hingga '
-                              '4–5 (sangat berat).',
+                              'Skala 0 (bersih) hingga 4 (sangat berat), berdasarkan analisis foto wajahmu.',
                               textAlign: TextAlign.center,
                               style: appFont(
                                 fontSize: 12.5,

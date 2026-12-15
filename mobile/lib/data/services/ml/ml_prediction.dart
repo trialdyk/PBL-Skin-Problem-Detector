@@ -3,7 +3,7 @@ import 'package:equatable/equatable.dart';
 /// Hasil `POST /ml/predict` yang dipakai aplikasi.
 ///
 /// Server mengirim prediksi per foto dan satu `aggregate` (rata-rata softmax).
-/// Yang dipakai untuk GEA adalah `aggregate.grade` (0–5, model hanya bisa 0–4).
+/// Yang dipakai sebagai tingkat keparahan adalah `aggregate.grade` (0–4).
 class MlPrediction extends Equatable {
   const MlPrediction({
     required this.grade,
@@ -19,7 +19,7 @@ class MlPrediction extends Equatable {
     }
 
     final grade = aggregate['grade'];
-    if (grade is! int || grade < 0 || grade > 5) {
+    if (grade is! int || grade < 0 || grade > 4) {
       throw const FormatException('grade tidak valid');
     }
 
@@ -38,7 +38,7 @@ class MlPrediction extends Equatable {
     );
   }
 
-  /// GEA 0–5 hasil rata-rata seluruh foto.
+  /// Tingkat 0–4 hasil rata-rata seluruh foto.
   final int grade;
 
   /// Label kelas teratas, mis. `IGA2`.

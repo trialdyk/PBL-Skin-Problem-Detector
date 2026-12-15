@@ -31,8 +31,8 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
     ),
     (
       LucideIcons.activity,
-      'Hasil skala IGA',
-      'Tingkat keparahan jerawat 0–5 beserta penjelasannya.',
+      'Tingkat keparahan',
+      'Tingkat keparahan jerawat 0–4 beserta penjelasannya.',
     ),
   ];
 

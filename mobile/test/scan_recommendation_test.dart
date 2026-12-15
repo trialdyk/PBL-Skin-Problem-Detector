@@ -201,7 +201,7 @@ void main() {
     expect(cubit.state.recommendation?.text, 'Rekomendasi baru dari LLM.');
   });
 
-  testWidgets('DiagnosisScreen menampilkan tingkat IGA dan rekomendasi LLM', (
+  testWidgets('DiagnosisScreen menampilkan tingkat keparahan dan rekomendasi LLM', (
     tester,
   ) async {
     late Directory tempDir;
@@ -252,8 +252,8 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
 
-    expect(find.text('Tingkat IGA Anda'), findsOneWidget);
-    expect(find.text('Ringan'), findsOneWidget);
+    expect(find.text('Tingkat Keparahan Anda'), findsOneWidget);
+    expect(find.text('Sedang'), findsOneWidget);
 
     await tester.drag(find.byType(ListView), const Offset(0, -450));
     await tester.pump();

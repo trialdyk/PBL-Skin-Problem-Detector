@@ -44,7 +44,7 @@ void main() {
 
     expect(result.grade, 3);
     expect(result.source, ResultSource.ml);
-    expect(result.labelId, 'Sedang');
+    expect(result.labelId, 'Berat');
     expect(predictor.received, hasLength(3));
     expect(repository.session.result?.source, ResultSource.ml);
   });

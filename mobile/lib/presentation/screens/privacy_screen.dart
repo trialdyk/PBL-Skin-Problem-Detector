@@ -84,7 +84,7 @@ class PrivacyScreen extends StatelessWidget {
                         ),
                         _boldLabel('Analisis Kondisi Kulit: '),
                         const TextSpan(
-                          text: 'Foto wajah Anda diproses di back-end menggunakan model Machine Learning untuk mendeteksi kondisi (seperti jerawat, komedo, dan noda bekas jerawat) dan memberikan ringkasan berbasis skala IGA (Investigator\'s Global Assessment).\n',
+                          text: 'Foto wajah Anda diproses di back-end menggunakan model Machine Learning untuk mendeteksi kondisi (seperti jerawat, komedo, dan noda bekas jerawat) dan memberikan ringkasan berupa tingkat keparahan jerawat (skala 0–4).\n',
                         ),
                         _boldLabel('Personalisasi: '),
                         const TextSpan(

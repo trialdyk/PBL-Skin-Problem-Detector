@@ -69,7 +69,7 @@ class TermsScreen extends StatelessWidget {
                         _heading('2. Batasan Tanggung Jawab'),
                         _boldLabel('Bukan Diagnosis Medis: '),
                         const TextSpan(
-                          text: 'Analisis skala Investigator\'s Global Assessment (IGA) yang diberikan oleh aplikasi merupakan informasi awal dan bukan merupakan diagnosis medis, rekomendasi dokter, atau resep pengobatan.\n',
+                          text: 'Analisis tingkat keparahan jerawat yang diberikan oleh aplikasi merupakan informasi awal dan bukan merupakan diagnosis medis, rekomendasi dokter, atau resep pengobatan.\n',
                         ),
                         _boldLabel('Keterbatasan Akurasi: '),
                         const TextSpan(

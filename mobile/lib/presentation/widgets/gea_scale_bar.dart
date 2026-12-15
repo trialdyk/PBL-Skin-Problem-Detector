@@ -11,7 +11,7 @@ class GeaScaleBar extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     return Row(
       crossAxisAlignment: CrossAxisAlignment.end,
-      children: List.generate(6, (grade) {
+      children: List.generate(5, (grade) {
         final isActive = grade == activeGrade;
         return Expanded(
           child: Padding(

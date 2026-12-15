@@ -5,7 +5,7 @@
 ///
 /// final ml = MlPredict(auth.api);
 /// final prediction = await ml(['/path/front.jpg', '/path/left.jpg']);
-/// print(prediction.grade); // 0–5 (GEA)
+/// print(prediction.grade); // tingkat 0–4
 /// ```
 library;
 

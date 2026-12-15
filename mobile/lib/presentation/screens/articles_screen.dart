@@ -18,14 +18,14 @@ class _ArticlesScreenState extends State<ArticlesScreen> {
   static const _featured = <ArticleItem>[
     ArticleItem(
       category: 'Edukasi',
-      badge: 'Update IGA',
-      title: 'Mengenal Skala IGA untuk Jerawat',
+      badge: 'Skala Jerawat',
+      title: 'Mengenal Tingkat Keparahan Jerawat',
       body:
-          'Bagaimana dokter menilai tingkat keparahan jerawat dari grade 0 hingga 5 secara objektif.',
+          'Arti tingkat 0 hingga 4 yang ditampilkan aplikasi setelah scan wajah.',
       readTime: '3 mnt',
       image: 'assets/images/acne_people.png',
       related: [
-        'Grade 0–5: apa artinya untuk kulitmu',
+        'Tingkat 0–4: apa artinya untuk kulitmu',
         'Bedanya papula, pustula, dan nodus',
         'Kapan hasil scan perlu dikonfirmasi dokter',
       ],
@@ -35,7 +35,7 @@ class _ArticlesScreenState extends State<ArticlesScreen> {
       badge: 'Panduan Scan',
       title: 'Cara Scan Wajah yang Benar',
       body:
-          'Panduan selfie depan, kiri, dan kanan agar analisis IGA lebih akurat.',
+          'Panduan selfie depan, kiri, dan kanan agar analisis lebih akurat.',
       readTime: '4 mnt',
       image: 'assets/images/3791190.png',
     ),

@@ -211,7 +211,7 @@ class _ScanPhotoScreenState extends State<ScanPhotoScreen> {
                               const Gap(8),
                               Text(
                                 'Posisikan wajah Anda pada pencahayaan alami tanpa '
-                                'makeup atau filter untuk hasil kalkulasi skala IGA '
+                                'makeup atau filter untuk hasil analisis '
                                 'yang akurat.',
                                 style: appFont(
                                   fontSize: 13.5,
@@ -956,13 +956,13 @@ class _GeaTip extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Tips Algoritma IGA',
+                  'Tips Foto',
                   style: appFont(fontSize: 13, fontWeight: FontWeight.w700),
                 ),
                 const Gap(3),
                 Text(
                   'Foto beresolusi tajam meningkatkan akurasi deteksi '
-                  'komedo & papula hingga 94.8%.',
+                  'komedo & papula hingga 80%.',
                   style: appFont(
                     fontSize: 12,
                     color: AppColors.inkMuted,
