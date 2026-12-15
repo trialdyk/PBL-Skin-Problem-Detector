@@ -24,20 +24,21 @@ if TYPE_CHECKING:  # pragma: no cover - only for type checkers
 MODEL_ID = "acne04-classical-pcvk-v3"
 LEGACY_TFLITE_MODEL_ID = "dermascan-custom-cnn-v1"
 
-# Output order == IGA0..IGA4 (mapped 1:1 to GEA 0-4).
+# Output order == IGA0..IGA4 (mapped 1:1 to app severity levels 0-4). The IGA/GEA
+# identifiers are kept as internal and API names only.
 IGA_LABELS: tuple[str, ...] = ("IGA0", "IGA1", "IGA2", "IGA3", "IGA4")
 
-# IGA and GEA share the same names for 0-4. GEA 5 (very severe) has no model
-# class, so it can never be predicted.
+# Level 0 comes from the Clear-Skin Gate; levels 1-4 are the ACNE04 classes
+# mild..very severe. This is not the clinical IGA or GEA scale.
 IGA_TO_GEA: tuple[int, ...] = (0, 1, 2, 3, 4)
 
 # Indonesian labels shown by the mobile app (mirrors GeaScale in Flutter).
 GEA_LABELS_ID: tuple[str, ...] = (
     "Bersih",
-    "Hampir bersih",
     "Ringan",
     "Sedang",
     "Berat",
+    "Sangat berat",
 )
 
 _BACKEND_ROOT = Path(__file__).resolve().parents[2]
@@ -212,7 +213,7 @@ def label_for(index: int) -> str:
 
 
 def grade_label_for(grade: int) -> str:
-    """Return the Indonesian label for a GEA grade."""
+    """Return the Indonesian label for a severity level."""
     return GEA_LABELS_ID[max(0, min(grade, len(GEA_LABELS_ID) - 1))]
 
 

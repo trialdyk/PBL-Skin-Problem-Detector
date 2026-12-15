@@ -7,7 +7,7 @@ class GeaDiagnosisService {
     await Future<void>.delayed(const Duration(milliseconds: 700));
 
     if (answers.skipped) {
-      return GeaResult.fromGrade(2);
+      return GeaResult.fromGrade(1);
     }
 
     var score = 1.0;
@@ -43,7 +43,7 @@ class GeaDiagnosisService {
       }
     }
 
-    final grade = score.round().clamp(0, 5);
+    final grade = score.round().clamp(0, 4);
     return GeaResult.fromGrade(grade);
   }
 }

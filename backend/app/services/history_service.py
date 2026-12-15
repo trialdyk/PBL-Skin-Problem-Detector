@@ -156,7 +156,7 @@ def create_history(
             user_id=user.id,
             model_id=model_id.strip() or "unknown",
             grade=grade,
-            grade_label=grade_label.strip() or f"IGA {grade}",
+            grade_label=grade_label.strip() or f"Tingkat {grade}",
             top_label=top_label.strip() if top_label else None,
             result_source=result_source,
             aggregate_json=aggregate,
@@ -297,7 +297,6 @@ def generate_and_save_recommendation(
             text, meta = llm_service.generate_recommendation(
                 grade=history.grade,
                 grade_label=history.grade_label,
-                top_label=history.top_label,
                 result_source=history.result_source,
                 interview=history.interview_json,
                 aggregate=history.aggregate_json,

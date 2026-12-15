@@ -340,8 +340,8 @@ class _BottomCtaCardState extends State<_BottomCtaCard> {
     ),
     (
       icon: LucideIcons.activity,
-      title: 'Hasil skala IGA',
-      body: 'Tingkat keparahan jerawat 0–5 beserta penjelasannya.',
+      title: 'Tingkat keparahan',
+      body: 'Tingkat keparahan jerawat 0–4 beserta penjelasannya.',
     ),
   ];
 

@@ -82,7 +82,7 @@ class RecommendationCard extends StatelessWidget {
           else if (showPendingLoading)
             _PendingSkeleton(
               message: isLoading
-                  ? 'Menyusun rekomendasi personal sesuai tingkat IGA dan profil kulit Anda...'
+                  ? 'Menyusun rekomendasi personal sesuai tingkat keparahan dan profil kulit Anda...'
                   : 'Rekomendasi personal segera tersedia setelah layanan AI aktif.',
             )
           else if (status == RecommendationStatus.ready &&

@@ -194,7 +194,7 @@ class _HistoryCard extends StatelessWidget {
                     borderRadius: BorderRadius.circular(999),
                   ),
                   child: Text(
-                    'IGA ${item.grade} · ${item.gradeLabel}',
+                    'Tingkat ${item.grade} · ${item.gradeLabel}',
                     style: appFont(
                       fontSize: 12,
                       fontWeight: FontWeight.w700,

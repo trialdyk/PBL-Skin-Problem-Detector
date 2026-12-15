@@ -28,7 +28,7 @@ MODEL_UNAVAILABLE_MESSAGE = "Layanan analisis belum siap. Coba lagi nanti."
 
 @router.post(
     "/predict",
-    summary="Predict acne severity (GEA 0-4) from 1-3 face photos",
+    summary="Predict acne severity (level 0-4) from 1-3 face photos",
     responses={
         400: {
             "model": ErrorResponse,
@@ -62,8 +62,8 @@ def predict(
 
     The default shipped model is Classical PCVK V3 with Clear-Skin Gate
     (``acne04-classical-pcvk-v3``). Photos are processed in memory and never
-    stored. ``aggregate.grade`` is the GEA value the app displays; grade 5
-    cannot be produced because the model outputs classes ``IGA0``-``IGA4``.
+    stored. ``aggregate.grade`` is the severity level (0-4) the app displays,
+    mapped 1:1 from the model classes ``IGA0``-``IGA4``.
     """
     settings = get_settings()
 

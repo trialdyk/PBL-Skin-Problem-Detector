@@ -282,7 +282,7 @@ class _RoutineCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Pemeriksaan IGA',
+                  'Pemeriksaan Jerawat',
                   style: appFont(fontSize: 15, fontWeight: FontWeight.w700),
                 ),
                 const Gap(2),
@@ -672,7 +672,7 @@ class _LatestHistoryCardState extends State<_LatestHistoryCard> {
                       ),
                       const Gap(4),
                       Text(
-                        'Scan wajah untuk menyimpan hasil IGA di sini',
+                        'Scan wajah untuk menyimpan hasilnya di sini',
                         style: appFont(
                           fontSize: 12.5,
                           color: AppColors.inkMuted,
@@ -719,7 +719,7 @@ class _LatestHistoryCardState extends State<_LatestHistoryCard> {
                     ),
                     const Gap(4),
                     Text(
-                      'IGA ${item.grade} · ${item.gradeLabel}',
+                      'Tingkat ${item.grade} · ${item.gradeLabel}',
                       style: appFont(
                         fontSize: 15,
                         fontWeight: FontWeight.w800,
