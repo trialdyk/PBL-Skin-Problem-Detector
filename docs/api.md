@@ -69,7 +69,7 @@ Daftar resmi = kunci `paths` di `backend/openapi.json`. Saat export terakhir:
 | `GET` | `/users/me` | Bearer | Profil pengguna yang sedang login |
 | `PATCH` | `/users/me` | Bearer | Ubah nama dan/atau email pengguna |
 | `GET` | `/items/status` | Bearer | Placeholder |
-| `POST` | `/ml/predict` | Bearer | Prediksi keparahan jerawat (Classical PCVK V3 + Clear-Skin Gate) → grade GEA |
+| `POST` | `/ml/predict` | Bearer | Prediksi keparahan jerawat (Classical PCVK V3 + Clear-Skin Gate) → tingkat keparahan 0–4 |
 | `POST` | `/history` | Bearer | Simpan hasil scan (foto + interview) & antrekan rekomendasi LLM |
 | `GET` | `/history` | Bearer | Daftar riwayat scan milik pengguna |
 | `GET` | `/history/{history_id}` | Bearer | Detail riwayat scan & status/teks rekomendasi LLM |
@@ -98,7 +98,7 @@ Endpoint ini menerima **multipart/form-data**, jadi `Content-Type` bukan JSON.
 | Format | JPEG/PNG/WebP apa pun yang bisa dibaca Pillow; file rusak → `400` |
 | Penyimpanan | Foto diproses di memori, **tidak** disimpan ke disk/DB |
 | Model | `acne04-classical-pcvk-v3` (`backend/app/ml/artifacts/acne04_v3_final.joblib` + `acne04_v3_final_config.json` + `face_landmarker.task`); mendukung fallback `.tflite` lewat `ML_MODEL_PATH` |
-| Keluaran model | probabilitas 5 kelas `IGA0`–`IGA4` (dengan *Clear-Skin Gate* untuk `IGA0 · Bersih`), dipetakan 1:1 ke GEA 0–4 |
+| Keluaran model | probabilitas 5 kelas `IGA0`–`IGA4` (dengan *Clear-Skin Gate* untuk `IGA0 · Bersih`), dipetakan 1:1 ke tingkat 0–4 (Bersih, Ringan, Sedang, Berat, Sangat berat; tingkat 1–4 = kelas ACNE04, bukan skala klinis IGA/GEA) |
 | Agregasi | rata-rata (mean) probabilitas semua foto → `aggregate.grade` |
 | Waktu | ± 350–700 ms/foto di CPU; permintaan pertama menambah waktu muat model; klien memakai timeout 60 s |
 | Runtime mati | `503` `Layanan analisis belum siap. Coba lagi nanti.` |

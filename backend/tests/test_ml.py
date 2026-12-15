@@ -117,7 +117,7 @@ def test_label_helpers_use_model_order() -> None:
     assert [ml_service.label_for(index) for index in range(5)] == list(ml_service.IGA_LABELS)
     assert ml_service.label_for(99) == "IGA4"
     assert ml_service.grade_label_for(0) == "Bersih"
-    assert ml_service.grade_label_for(4) == "Berat"
+    assert ml_service.grade_label_for(4) == "Sangat berat"
 
 
 def test_scores_for_keeps_model_order_and_grades() -> None:

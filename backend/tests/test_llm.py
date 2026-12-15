@@ -29,8 +29,7 @@ def _fake_client(content: str | None = "Gunakan pembersih lembut.", model: str =
 def test_build_messages_includes_iga_and_interview_answers() -> None:
     messages = llm_service.build_recommendation_messages(
         grade=3,
-        grade_label="Sedang",
-        top_label="IGA3",
+        grade_label="Berat",
         result_source="ml",
         interview={
             "gender": "female",
@@ -46,25 +45,24 @@ def test_build_messages_includes_iga_and_interview_answers() -> None:
     assert len(messages) == 2
     assert messages[0]["role"] == "system"
     user_msg = messages[1]["content"]
-    assert "IGA 3 (Sedang) [IGA3]" in user_msg
+    assert "tingkat 3 (Berat)" in user_msg
     assert "Perempuan" in user_msg
     assert "22 tahun" in user_msg
     assert "Jarang / tidak memakai sunscreen" in user_msg
     assert "Berminyak" in user_msg
     assert "Sering konsumsi makanan pemicu" in user_msg
-    assert "IGA3: 55.0%" in user_msg
+    assert "tingkat 3: 55.0%" in user_msg
 
 
 def test_build_messages_handles_skipped_interview() -> None:
     messages = llm_service.build_recommendation_messages(
         grade=1,
-        grade_label="Hampir bersih",
-        top_label="IGA1",
+        grade_label="Ringan",
         result_source="rule_based",
         interview={"skipped": True},
     )
     user_msg = messages[1]["content"]
-    assert "IGA 1 (Hampir bersih)" in user_msg
+    assert "tingkat 1 (Ringan)" in user_msg
     assert "melewati pertanyaan profil kulit" in user_msg
 
 
@@ -74,7 +72,6 @@ def test_generate_recommendation_requires_api_key() -> None:
         llm_service.generate_recommendation(
             grade=2,
             grade_label="Ringan",
-            top_label="IGA2",
             result_source="ml",
             interview={"skipped": True},
             settings=settings,
@@ -93,7 +90,6 @@ def test_generate_recommendation_returns_text_and_meta() -> None:
     text, meta = llm_service.generate_recommendation(
         grade=2,
         grade_label="Ringan",
-        top_label="IGA2",
         result_source="ml",
         interview={"age": 20, "skin_type": "combination"},
         settings=settings,
@@ -114,7 +110,6 @@ def test_generate_recommendation_rejects_empty_response() -> None:
         llm_service.generate_recommendation(
             grade=2,
             grade_label="Ringan",
-            top_label="IGA2",
             result_source="ml",
             interview={},
             settings=settings,
@@ -135,7 +130,6 @@ def test_generate_recommendation_wraps_sdk_errors() -> None:
         llm_service.generate_recommendation(
             grade=2,
             grade_label="Ringan",
-            top_label="IGA2",
             result_source="ml",
             interview={},
             settings=settings,

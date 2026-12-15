@@ -23,24 +23,24 @@ _SKIN_TYPE_LABELS: dict[str, str] = {
     "normal": "Normal",
 }
 
-_IGA_SCALE_GUIDE = (
-    "0 = Bersih, 1 = Hampir bersih, 2 = Ringan, "
-    "3 = Sedang, 4 = Berat, 5 = Sangat berat"
+_SEVERITY_SCALE_GUIDE = (
+    "0 = Bersih, 1 = Ringan, 2 = Sedang, "
+    "3 = Berat, 4 = Sangat berat"
 )
 
 _SYSTEM_PROMPT = (
     "Kamu adalah asisten edukasi perawatan kulit DermaScan berbahasa Indonesia. "
     "Tugasmu memberikan rekomendasi perawatan jerawat yang personal, praktis, "
-    "aman, dan mudah dipahami berdasarkan tingkat keparahan jerawat skala IGA/GEA "
+    "aman, dan mudah dipahami berdasarkan tingkat keparahan jerawat (skala 0-4) "
     "serta jawaban profil kulit pengguna.\n\n"
     "Aturan wajib:\n"
     "- Gunakan bahasa Indonesia yang ramah, ringkas, dan jelas untuk pengguna awam.\n"
-    "- Sesuaikan saran secara spesifik dengan kondisi IGA dan jawaban profil kulit "
+    "- Sesuaikan saran secara spesifik dengan tingkat keparahan dan jawaban profil kulit "
     "(tipe kulit, kebiasaan sunscreen, pola makan pemicu, usia, dan jenis kelamin).\n"
     "- Jangan membuat tabel markdown. Gunakan poin-poin singkat agar nyaman dibaca di layar ponsel.\n"
     "- Jangan meresepkan obat keras atau obat resep dokter (mis. isotretinoin, antibiotik oral, "
     "atau steroid topikal). Boleh menyebut bahan skincare OTC umum yang relevan secara hati-hati.\n"
-    "- Jika tingkat keparahan Sedang hingga Sangat Berat (IGA >= 3), tekankan anjuran konsultasi "
+    "- Jika tingkat keparahan Sedang hingga Sangat berat (tingkat >= 2), tekankan anjuran konsultasi "
     "langsung ke dokter atau dokter spesialis kulit (Sp.KK/Sp.DVE).\n"
     "- Akhiri dengan catatan singkat bahwa rekomendasi ini bersifat edukatif dan bukan pengganti "
     "diagnosis maupun penanganan medis dokter.\n\n"
@@ -122,7 +122,7 @@ def _format_probabilities(aggregate: dict[str, Any] | None) -> str | None:
     parts: list[str] = []
     for idx, prob in enumerate(preds):
         if isinstance(prob, (int, float)):
-            parts.append(f"IGA{idx}: {prob * 100:.1f}%")
+            parts.append(f"tingkat {idx}: {prob * 100:.1f}%")
     return ", ".join(parts) if parts else None
 
 
@@ -130,23 +130,21 @@ def build_recommendation_messages(
     *,
     grade: int,
     grade_label: str,
-    top_label: str | None,
     result_source: str,
     interview: dict[str, Any],
     aggregate: dict[str, Any] | None = None,
 ) -> list[dict[str, str]]:
-    """Build chat completion messages combining IGA prediction and interview answers."""
+    """Build chat completion messages combining the severity result and interview answers."""
     source_desc = (
         "Analisis foto wajah dengan model CNN"
         if result_source == "ml"
         else "Estimasi rule-based dari jawaban kuesioner (analisis foto tidak tersedia)"
     )
-    iga_code = top_label or f"IGA{grade}"
 
     lines = [
         "Berikut data hasil pemindaian kulit pengguna:",
-        f"- Skala referensi IGA/GEA: {_IGA_SCALE_GUIDE}",
-        f"- Hasil tingkat keparahan: IGA {grade} ({grade_label}) [{iga_code}]",
+        f"- Skala tingkat keparahan: {_SEVERITY_SCALE_GUIDE}",
+        f"- Hasil tingkat keparahan: tingkat {grade} ({grade_label})",
         f"- Sumber hasil: {source_desc}",
     ]
     prob_summary = _format_probabilities(aggregate)
@@ -169,7 +167,6 @@ def generate_recommendation(
     *,
     grade: int,
     grade_label: str,
-    top_label: str | None,
     result_source: str,
     interview: dict[str, Any],
     aggregate: dict[str, Any] | None = None,
@@ -185,7 +182,6 @@ def generate_recommendation(
     messages = build_recommendation_messages(
         grade=grade,
         grade_label=grade_label,
-        top_label=top_label,
         result_source=result_source,
         interview=interview,
         aggregate=aggregate,
